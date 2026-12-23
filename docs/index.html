@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>How much joint structure before pairwise scoring falls behind</title>
+<style>
+body{font:17px/1.55 Georgia,serif;max-width:760px;margin:2.2rem auto;padding:0 1rem;color:#111}
+h1{font-size:1.7rem;margin-bottom:.2rem}h2{font-size:1.15rem;margin-top:2rem;border-bottom:1px solid #ccc}
+table{border-collapse:collapse}td{border:1px solid #bbb;padding:.25rem .6rem;font:15px ui-monospace,Menlo,monospace}
+img,video{max-width:100%;height:auto}.note{background:#f4f4f4;padding:.7rem 1rem;border-left:4px solid #999}
+a{color:#0b4f9c}footer{margin-top:2.5rem;color:#555;font-size:.9rem}
+</style></head><body>
+<h1>How much joint structure before pairwise scoring falls behind</h1>
+<p>On synthetic sequences with a tunable share of a joint two-item rule, the demo sweeps that share and shows where a scorer that reads the exact recent pair starts to outrank a recency-weighted pairwise scorer.</p>
+<p class="note">A small toy illustration on synthetic data. Inspired by Petrov et al., Do Sequential Recommendation Benchmarks Really Require Higher-Order Sequence Modelling? (arXiv:2608.19833).
+It is not a reproduction of that paper and does not use its data or results.</p>
+<h2>What the demo does</h2><p>A toy illustration on synthetic data that needs only the Python standard library. Items have a group and a flavor. At each step the next item comes from random noise, from a pairwise rule (a fixed successor of the last item or of the one before it), or, with probability equal to the planted share, from a joint rule where the next group is the sum of the last two groups modulo 7. Under the joint rule alone, no single item in the last three steps predicts the next group. Only the pair does. The demo sweeps the share from 0 to 1 over 3 seeds and fits four generic counting scorers on training prefixes: popularity, last item, pairwise with recency decay over 3 lags, and joint pair context with backoff. It reports NDCG@10 on each sequence&#x27;s held-out last item, the gap between joint pair context and pairwise, and the interpolated share where that gap first turns positive. It writes results/results.json and results/figure.png. matplotlib draws the figure when it is installed. Otherwise a built-in PNG writer draws the same chart.</p>
+<h2>What it showed (synthetic data, one toy setup)</h2>
+<table><tr><td>Popularity NDCG@10, share 0</td><td>0.2222</td></tr><tr><td>Last item NDCG@10, share 0</td><td>0.5835</td></tr><tr><td>Pairwise (3 lags) NDCG@10, share 0</td><td>0.615</td></tr><tr><td>Joint pair context NDCG@10, share 0</td><td>0.5947</td></tr><tr><td>Pairwise (3 lags) NDCG@10, share 0.5</td><td>0.3678</td></tr><tr><td>Joint pair context NDCG@10, share 0.5</td><td>0.3886</td></tr><tr><td>Pairwise (3 lags) NDCG@10, share 1</td><td>0.1212</td></tr><tr><td>Joint pair context NDCG@10, share 1</td><td>0.4154</td></tr><tr><td>Joint minus pairwise NDCG@10 gap, share 0</td><td>-0.0203</td></tr><tr><td>Joint minus pairwise NDCG@10 gap, share 1</td><td>0.2942</td></tr><tr><td>Share where joint first leads pairwise (interpolated)</td><td>0.42</td></tr><tr><td>Tool used to draw the figure</td><td>builtin_png</td></tr></table>
+<ul><li>With no planted joint structure (share 0.0), the recency-weighted pairwise scorer ranked slightly better than joint pair context, with NDCG@10 of 0.615 versus 0.595.</li><li>As the planted share rose, joint pair context first pulled ahead of pairwise at an interpolated share of 0.42, and by share 0.5 the gap was +0.021.</li><li>At share 1.0, where only the pair predicts the next group, pairwise fell to 0.121 while joint pair context held at 0.415, a gap of 0.294.</li><li>The simpler scorers also fell steadily as the share rose. Popularity went from 0.222 to 0.111 and last item went from 0.584 to 0.110.</li></ul>
+<p><img src="figure.png" alt="Figure from the demo run (synthetic data)"></p>
+
+<h2>Limits</h2><ul><li>This is a toy illustration on synthetic sequences the code generates (1000 users x 20 items each), not the researcher&#x27;s data.</li><li>It averages only 3 seeds and uses four simple counting scorers, so it is not a test of the paper&#x27;s method or models.</li><li>The joint rule (sum of the last two groups modulo 7) is one hand-picked kind of non-separable structure, and real data may behave differently.</li></ul>
+<h2>A small project we could try</h2>
+<p><strong>Calibrating the pairwise probe test with planted higher-order structure</strong>. If a known amount of joint (non-separable) structure is planted into sequences, how large must it be, and how much data is needed, before a Transformer&#x27;s gain over the better of two recency-weighted pairwise probes becomes detectable, and does that gain track the planted amount?</p>
+<ol><li>Week 1. Extend the toy generator with tunable higher-order share, rule depth, sequence length and data size, released with fixed seeds.</li><li>Week 2. Train a small SASRec-style Transformer and both pairwise probes from the paper on each synthetic setting.</li><li>Week 3. Plot the Transformer&#x27;s gain over the better probe against planted share and data size, and find where it becomes detectable.</li><li>Week 4. Plant the same rules into one public benchmark&#x27;s sequences, check whether the gain moves as expected, and write a short note.</li></ol>
+<p><a href="proposal.pdf">Proposal as a one-page PDF</a></p>
+<h2>Code</h2><p><a href="https://github.com/aarushkandukoori/pairwise-sufficiency-toy-probe-9833">https://github.com/aarushkandukoori/pairwise-sufficiency-toy-probe-9833</a> (MIT license). Run it with
+<code>python3 src/run_demo.py</code>.</p>
+<footer>Made by Aarush Kandukoori, Carnegie Mellon University. Contact: akanduko@andrew.cmu.edu</footer>
+</body></html>

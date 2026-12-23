@@ -1,0 +1,14 @@
+{
+  "ndcg_pop_s0": 0.2222,
+  "ndcg_last_s0": 0.5835,
+  "ndcg_pair_s0": 0.615,
+  "ndcg_joint_s0": 0.5947,
+  "ndcg_pair_s05": 0.3678,
+  "ndcg_joint_s05": 0.3886,
+  "ndcg_pair_s1": 0.1212,
+  "ndcg_joint_s1": 0.4154,
+  "gap_s0": -0.0203,
+  "gap_s1": 0.2942,
+  "crossover_share": 0.42,
+  "figure_backend": "builtin_png"
+}
